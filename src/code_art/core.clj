@@ -1,6 +1,7 @@
 (ns code-art.core
   (:require [quil.core :as q]
-            [quil.middleware :as m]))
+            [quil.middleware :as m]
+            [clojure.java.io :as io]))
 
 (def canvas-width 960)
 (def canvas-height 720)
@@ -27,26 +28,19 @@
       (q/stroke-weight (q/random 0.6 1.8))
       (dotimes [ring rings]
         (let [diameter (+ base-size (* ring (q/random 5 13)))]
-          (q/ellipse x y diameter diameter))))))
-
-(defn key-pressed
-  [state]
-  (case (q/key-as-keyword)
-    :r (update state :seed inc)
-    :s (do
-         (q/save-frame "output/code-art-####.png")
-         state)
-    state))
+          (q/ellipse x y diameter diameter)))))
+  (.mkdirs (io/file "output"))
+  (q/save-frame "output/code-art.png")
+  (q/exit))
 
 (q/defsketch code-art
   :title "Code Art"
   :size [canvas-width canvas-height]
   :setup setup
   :draw draw
-  :key-pressed key-pressed
   :middleware [m/fun-mode])
 
 (defn -main
   [& _args]
-  ;; Requiring this namespace creates the sketch window.
+  ;; The sketch renders one frame, saves it, and closes itself.
   nil)
